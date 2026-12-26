@@ -57,6 +57,19 @@ Weiter unten: die **Gedächtnislänge τ**, **Wer gewinnt wann**, **sichtbarer g
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/bandit-wandel-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Ein Lagerroboter wählt immer wieder eine **Ladestation** und sieht nur, ob diese eine kurze Ladezeit geliefert hat. Die Stationen bleiben aber nicht, wie sie sind: Sie ändern sich in **Sprüngen** oder langsam.
+
+Die naheliegende Antwort ist, alte Erfahrungen zu **vergessen** oder nach einer erkannten Änderung neu anzufangen. Das kann helfen, wenn sich tatsächlich etwas ändert, und kostet, wenn alles gleich bleibt. Ein Wächter, der nur die gewählte Station beobachtet, kann außerdem übersehen, dass eine andere besser geworden ist. Die Demo lässt die Verfahren auf denselben erfundenen Stationen gegeneinander antreten.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/bandit-wandel-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So ist die Demo aufgebaut", expanded=True):
     st.markdown(
         """
@@ -315,6 +328,22 @@ und die Wurzel [Bandit](https://sebastianhanisch-bandit-demo.streamlit.app/).
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/bandit-wandel-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind $K$ Stationen mit Erfolgswahrscheinlichkeiten $\theta_k(t)$, die sich mit der Runde $t$ ändern und unbekannt sind. In jeder Runde wird eine Station gewählt und ein Erfolg oder Misserfolg beobachtet. Gesucht ist eine Wahlregel mit kleinem Regret gegenüber der besten Station jeder einzelnen Runde.
+
+| Symbol | Bedeutung |
+|---|---|
+| $K$, $T$ | Zahl der Stationen bzw. der Runden |
+| $\theta_k(t)$ | Erfolgswahrscheinlichkeit der Station $k$ in Runde $t$ |
+| $\tau$ | Gedächtnislänge: wie weit zurück Beobachtungen zählen |
+| $h$, $\delta$ | Schwelle und Toleranz des Detektors, der einen Wechsel erkennt |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/bandit-wandel-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Gegeben und gesucht.** Gegeben sind $K$ Stationen mit Erfolgswahrscheinlichkeiten $\theta_k(t)$, die sich mit der Runde $t$ ändern, und unbekannt sind. In jeder Runde wählt man $a_t$ und sieht $X_t \in \{0, 1\}$ mit $\Pr(X_t = 1) = \theta_{a_t}(t)$. Gesucht ist eine Regel mit kleinem
