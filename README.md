@@ -18,7 +18,7 @@ Kurz: **Wer bei Wandel gewinnt, hängt an der Zahl der Sprünge und an der Einst
 * **Sprünge:** *U* = 0, 1, 3, 10, 30 oder 100 Zeitpunkte, an denen alle Raten neu gezogen werden; die neue beste Station ist immer eine andere. Die Sprungzeiten sind ineinander verschachtelt (die ersten *U* aus derselben Folge).
 * **Drift:** jede Rate läuft als Irrfahrt mit σ = 0,001, 0,003, 0,01 oder 0,03 je Runde, an 0,05 und 0,95 reflektiert. Im Mittel wechselt die beste Station dabei 9, 79, 308 bzw. 893-mal je Lauf.
 * **Nachbau** nach dem Text des Simulationsbeispiels von Garivier und Moulines (*K* = 3, Station 3 steigt von Runde 3000 bis 4999 von 0,4 auf 0,9; die beste Station liegt anfangs nur 0,1 über der zweitbesten) und zwei eigene Versuche mit einem einzigen Sprung: **verdeckt** (eine andere Station steigt auf den bisher besten Wert + 0,2, die alte beste bleibt wie sie war) und **sichtbar** (dieselbe Zeit und Station, aber sie tauscht den Wert mit der alten besten).
-* **Verfahren:** Thompson und UCB1 (ohne Vergessen); SW-UCB und D-UCB (Gleitfenster, Abzinsung; ξ = 0,6); SW- und D-Thompson (eigene Übertragung); Neustart alle τ Runden; Neustart nach Erkennung eines Wechsels (CUSUM auf der gewählten Station, eigene Übertragung, wahlweise 2 % Zwangserkundung);
+* **Verfahren:** Thompson und UCB1 (ohne Vergessen); SW-UCB und D-UCB (Gleitfenster, Abzinsung; ξ = 0,6); SW-Thompson (eigene Übertragung) und D-Thompson (abgezinstes Thompson Sampling, siehe Literatur); Neustart alle τ Runden; Neustart nach Erkennung eines Wechsels (CUSUM auf der gewählten Station, eigene Übertragung, wahlweise 2 % Zwangserkundung);
   Orakel-Neustart (kennt die Sprungzeiten, nur bei Sprüngen). **Alle drei Neustartverfahren laufen mit Thompson Sampling (Beta(1,1))**; andere Basisverfahren sind nicht gemessen. Dazu die Kontrolle SW-UCB ohne Vergessen (τ = ∞). Die Gedächtnislänge τ ist bei Abzinsung der Zerfall 1 − 1/τ.
 * **Maßstab:** der **dynamische Regret** Σ (beste Rate der Runde − Rate der gewählten Station). Daneben der **statische** Regret gegen die beste feste Station; er ist nie größer und kann negativ sein.
 * Die Formeln stehen im Expander **📐 Mathematische Formulierung** der App.
@@ -30,7 +30,7 @@ Kurz: **Wer bei Wandel gewinnt, hängt an der Zahl der Sprünge und an der Einst
 * **Rechenzeit:** Der teuerste Fall der Seitenleiste (30 Läufe, 10 000 Runden, sechs Verfahren) braucht im Test weniger als zwei Minuten Rechenzeit (CPU-Zeit; unter Parallellast kann die Wartezeit länger sein).
 * **Gleichstände:** gleiche Indizes entscheidet die kleinste Stationsnummer.
 * **Vergleiche:** „klar besser“ heißt mehr als drei Standardfehler der gepaarten Differenz (gleiche Welten). Das ist eine feste Regel dieser Demo, kein Test mit Korrektur für viele Vergleiche.
-* **Literatur** (nur als gelesene Sätze, Beweise nicht durchgearbeitet): Garivier und Moulines (arXiv 0805.3415, erste Fassung): D-UCB, SW-UCB, Bemerkung 9 (τ = 2*B*√(*T* ln *T*/Υ), braucht *T* und die Wechselzahl Υ), Satz 13 mit Bemerkung 16. Lattimore und Szepesvári, Satz 31.2 mit Anmerkung 2 und Gleichung 31.4 (Neustart bei **bekannten** Wechselzeiten). Thompson-Fenster, CUSUM-Neustart und Orakel-Neustart sind eigene Entwürfe (nicht als Neuheit gemeint: Veröffentlichungen dazu wurden nicht nachgeschlagen).
+* **Literatur** (nur als gelesene Sätze, Beweise nicht durchgearbeitet): Garivier und Moulines (arXiv 0805.3415, erste Fassung): D-UCB, SW-UCB, Bemerkung 9 (τ = 2*B*√(*T* ln *T*/Υ), braucht *T* und die Wechselzahl Υ), Satz 13 mit Bemerkung 16. Lattimore und Szepesvári, Satz 31.2 mit Anmerkung 2 und Gleichung 31.4 (Neustart bei **bekannten** Wechselzeiten). Thompson-Fenster, CUSUM-Neustart und Orakel-Neustart sind eigene Umsetzungen (nicht als Neuheit gemeint). Abgezinstes Thompson Sampling beschreiben Raj und Kalyani (arXiv 1707.09727v1, Algorithmus 1, „dTS“); D-Thompson rechnet hier so, mit den Startwerten α₀ = β₀ = 1. Liu, Lee und Shroff (arXiv 1711.03539v2, „CUSUM-UCB“) verbinden ebenfalls einen zweiseitigen CUSUM-Detektor je Station mit einem Neustart, aber mit UCB statt Thompson, mit dem Mittel der ersten *M* Beobachtungen als Bezugswert und mit Neustart nur der Station, die Alarm gibt (hier: laufendes Mittel, Neustart aller Stationen); mit CUSUM-UCB wird hier nicht verglichen.
 
 ## Befunde (gemessen, keine Behauptungen)
 
@@ -116,12 +116,12 @@ Nur δ = 0,1 (die halbe Lücke) liegt bei 1, 3 **und** 10 Sprüngen klar vor dem
 * **Die Tabelle beruht auf einem Zufalls-Seed.** Über mehrere Seeds gegengerechnet sind nur die τ-Regel (D-Thompson τ = 2500 und die zweite Bedingung der UCB-Familien) und die Drift-Vergleiche von CUSUM.
 * **Drift nur als Irrfahrt:** kein periodischer, kontextabhängiger oder gegen den Spieler gerichteter Wandel; kein EXP3.S.
 * **Sichtbar gegen verdeckt** unterscheiden sich auch in der Höhe des neuen besten Werts (verdeckt höher); der Versuch trennt Sichtbarkeit nicht sauber von der Sprunggröße. Die Erklärung „der Detektor sieht den Sprung nicht“ ist deshalb eine begründete Deutung, kein Beweis.
-* **Nachbau nach dem Text** der Quelle; die Abbildung dort war nicht lesbar.
-* **Eigene Übertragungen** (Thompson-Fenster, CUSUM, Orakel-Neustart) sind keine Verfahren mit Garantie aus der Literatur. Der Orakel-Neustart ist keine untere Schranke.
+* **Nachbau nach dem Text** der Quelle; mit der Abbildung dort ist er nicht verglichen.
+* **Eigene Umsetzungen** (Thompson-Fenster, CUSUM, Orakel-Neustart): Für sie belegt die Demo keine Garantie. Der Orakel-Neustart ist keine untere Schranke.
 
 ## Verifikation
 
-Die Suite hat 273 Tests (`pytest --collect-only -q tests`), alle bestanden auf Windows mit Python 3.14; die Linux-CI läuft mit Python 3.12, ist aber noch nicht gelaufen.
+Die Suite hat 273 Tests (`pytest --collect-only -q tests`), alle bestanden auf Windows mit Python 3.14 und in der Linux-CI mit Python 3.12.
 
 * **Handrechnung** (`tests/test_algorithm.py`): SW-UCB-Indizes 1,0741 und 0,8119, die beiden Regrets an vier Runden, τ nach Bemerkung 9, SplitMix64.
 * **Orakel** (`tests/test_oracle_wandel.py`): eine einfache skalare Fassung aller Verfahren wählt auf denselben Zufallsströmen Zug für Zug dieselben Stationen wie die vektorisierte.

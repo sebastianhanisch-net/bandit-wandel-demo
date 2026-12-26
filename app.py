@@ -358,7 +358,7 @@ $$R_{\text{dyn}}(T) = \sum_{t=1}^{T} \Big[\max_k \theta_k(t) - \theta_{a_t}(t)\B
 | $h$, $\delta$ | Schwelle und Toleranz des Detektors |
 
 **SW-UCB:** Index $\bar X_t(k) + \sqrt{\xi \ln \min(t, \tau) / N_t(k)}$ aus den letzten $\tau$ Zügen. **D-UCB:** dasselbe mit Gewichten $\gamma^{t-1-s}$ und Weite $2\sqrt{\xi \ln n_t / N_t(k)}$, $n_t = \sum_k N_t(k)$.
-**Thompson-Fenster und -Abzinsung** (eigene Übertragung): Ziehung aus Beta$(1 + S_t(k), 1 + F_t(k))$ mit den Erfolgen und Misserfolgen im Gedächtnis.
+**Thompson-Fenster und -Abzinsung** (Fenster: eigene Übertragung; Abzinsung wie das dTS von Raj und Kalyani, arXiv 1707.09727): Ziehung aus Beta$(1 + S_t(k), 1 + F_t(k))$ mit den Erfolgen und Misserfolgen im Gedächtnis.
 **Detektor** (eigene Übertragung): auf der gewählten Station, sobald sie seit dem letzten Neustart 20-mal gezogen wurde, mit Abweichung $x = X_t - \bar X$:
 $u \leftarrow \max(0, u + x - \delta)$, $d \leftarrow \max(0, d - x - \delta)$; Alarm bei $u > h$ oder $d > h$, dann wird alles zurückgesetzt.
 Alle Neustartverfahren (alle $\tau$ Runden, Detektor, Orakel) setzen **Thompson Sampling** mit Beta$(1, 1)$ zurück.
